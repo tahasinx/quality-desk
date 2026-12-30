@@ -145,7 +145,7 @@ public class DeskTests
         Assert.Equal("blocked", detail["instrument"]!.Text("state"));
         var issue = await quality.Get($"/api/issues/{detail["calibrations"]![0]!.Text("issueId")}");
         Assert.Equal("calibration", issue["issue"]!.Text("source"));
-        Assert.True(issue.Text("description").EndsWith("2027-03-09", StringComparison.Ordinal));
+        Assert.Equal("2027-03-09", issue.Text("description")[^10..]);
         Assert.Equal(true, (await quality.Post($"/api/instruments/{id}/calibrations", Points(25.003))).Body!.GetValue<bool>());
         detail = await quality.Get($"/api/instruments/{id}");
         Assert.Equal("inUse", detail["instrument"]!.Text("state"));
@@ -184,7 +184,7 @@ public class DeskTests
         Assert.Equal(13, o["months"]!.AsArray().Sum(m => m!.Int("opened")));
         Assert.Equal("No check between orders", o["causes"]![0]!.Text("cause"));
         var kinds = o["tasks"]!.AsArray().Select(t => t!.Text("kind")).ToHashSet();
-        foreach (var kind in new[] { "approve", "solve", "check", "audit", "review", "calibrate", "certificate" }) Assert.True(kinds.Contains(kind));
+        Assert.Equal(7, new[] { "approve", "solve", "check", "audit", "review", "calibrate", "certificate" }.Count(kinds.Contains));
         Assert.Equal(1, o.Int("instrumentsOverdue"));
         Assert.Equal(1, o.Int("documentsOverdue"));
     }
