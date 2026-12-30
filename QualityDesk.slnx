@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/QualityDesk.Domain/QualityDesk.Domain.csproj" />
+    <Project Path="src/QualityDesk.Api/QualityDesk.Api.csproj" />
+    <Project Path="src/QualityDesk.Postgres/QualityDesk.Postgres.csproj" />
+    <Project Path="src/QualityDesk.Host/QualityDesk.Host.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/QualityDesk.Domain.Tests/QualityDesk.Domain.Tests.csproj" />
+    <Project Path="tests/QualityDesk.Api.Tests/QualityDesk.Api.Tests.csproj" />
+    <Project Path="tests/QualityDesk.Postgres.Tests/QualityDesk.Postgres.Tests.csproj" />
+  </Folder>
+</Solution>

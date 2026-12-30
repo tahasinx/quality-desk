@@ -1,0 +1,33 @@
+# docker compose up --build, then open http://localhost:8080
+services:
+  database:
+    image: postgres:18-alpine
+    environment:
+      # Reachable from this machine only. Put your own passwords in a .env file for anything but a trial.
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-local-only}
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["database:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  app:
+    build: .
+    depends_on:
+      database: { condition: service_healthy }
+    environment:
+      # The owner creates the tables. The app itself works with the limited account, which is created on first start.
+      ConnectionStrings__Owner: Host=database;Database=desk;Username=postgres;Password=${DATABASE_PASSWORD:-local-only}
+      ConnectionStrings__Desk: Host=database;Database=desk;Username=desk_app;Password=${APP_PASSWORD:-local-only-app}
+      # true: two invented companies, started afresh each time. false: an empty service that keeps its data.
+      Demo__On: ${DEMO:-true}
+      # Your own account for the service console, made on the first start without the demo.
+      Platform__Email: ${PLATFORM_EMAIL:-}
+      Platform__Password: ${PLATFORM_PASSWORD:-}
+    ports: ["${PORT:-8080}:8080"]
+    volumes: ["keys:/keys"]
+    restart: unless-stopped
+volumes:
+  database:
+  keys:

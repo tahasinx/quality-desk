@@ -1,0 +1,15 @@
+name: migration
+on: push
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+      - run: |
+          mv src/QualityDesk.Postgres/Migrations/20261231120000_Separation.cs /tmp
+          dotnet tool install -g dotnet-ef --version '10.*'
+          dotnet build src/QualityDesk.Postgres
+          ~/.dotnet/tools/dotnet-ef migrations add First --no-build -p src/QualityDesk.Postgres -s src/QualityDesk.Postgres -o Migrations
+          for f in src/QualityDesk.Postgres/Migrations/*; do echo "@@FILE $(basename $f)"; base64 $f; echo "@@END"; done

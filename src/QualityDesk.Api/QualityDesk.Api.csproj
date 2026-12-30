@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <!-- Few log lines and short argument arrays: the allocation rules would only add noise here. -->
+    <NoWarn>$(NoWarn);CA1848;CA1873;CA1861;CA1716;CA1711</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../QualityDesk.Domain/QualityDesk.Domain.csproj" />
+    <InternalsVisibleTo Include="QualityDesk.Api.Tests" />
+    <InternalsVisibleTo Include="QualityDesk.Postgres" />
+    <InternalsVisibleTo Include="QualityDesk.Postgres.Tests" />
+  </ItemGroup>
+</Project>
