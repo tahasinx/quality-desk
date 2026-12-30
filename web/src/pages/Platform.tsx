@@ -19,9 +19,9 @@ export function Platform() {
   const list = useApi<CompanyRow[]>('/platform/companies');
   const [editing, setEditing] = useState<CompanyRow | null>(null);
   const today = new Date().toISOString().slice(0, 10);
-  return <><Head title={w.t('nav.companies')} lead={w.t('plat.lead')} /><section className="card flush"><Loaded from={list}>{(rows) => <div className="scroll"><table className="cards"><thead><tr><th>{w.t('company.name')}</th><th>{w.t('set.plan')}</th><th className="num">{w.t('nav.equipment')}</th><th className="num">{w.t('set.people')}</th><th className="num">{w.t('plan.files')}</th><th /></tr></thead>
+  return <><Head title={w.t('nav.companies')} lead={w.t('plat.lead')} /><section className="card flush"><Loaded from={list}>{(rows) => <div className="scroll"><table className="cards"><thead><tr><th>{w.t('company.name')}</th><th>{w.t('set.plan')}</th><th className="num">{w.t('nav.documents')}</th><th className="num">{w.t('set.people')}</th><th className="num">{w.t('plan.files')}</th><th /></tr></thead>
     <tbody>{rows.map((c) => <tr key={c.id}><td className="main-cell"><b>{c.name}</b><small>{w.t('plat.since', { day: w.fullDay(c.since) })}</small></td>
       <td>{c.suspended ? <Tag tone="bad" icon={Ban}>{w.t('plat.suspended')}</Tag> : c.askedFor ? <Tag tone="warn" icon={BadgeCheck}>{w.t('plat.asks', { plan: w.t(`plan.${c.askedFor}`) })}</Tag> : c.trialEndsOn && c.trialEndsOn >= today ? <Tag tone="plain" icon={Clock}>{w.t('plat.trial', { day: w.day(c.trialEndsOn) })}</Tag> : w.t(`plan.${c.plan}`)}</td>
-      <td className="num">{w.n(c.assets)}</td><td className="num">{w.n(c.users)}</td><td className="num">{size(w, c.fileBytes)}</td><td className="end"><button className="btn" onClick={() => setEditing(c)}>{w.t('common.edit')}</button></td></tr>)}</tbody></table></div>}</Loaded></section>
+      <td className="num">{w.n(c.documents)}</td><td className="num">{w.n(c.users)}</td><td className="num">{size(w, c.fileBytes)}</td><td className="end"><button className="btn" onClick={() => setEditing(c)}>{w.t('common.edit')}</button></td></tr>)}</tbody></table></div>}</Loaded></section>
     {editing && <Edit company={editing} onClose={() => setEditing(null)} />}</>;
 }

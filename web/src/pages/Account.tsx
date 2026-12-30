@@ -4,16 +4,16 @@ import { call, useApi, type Me, type Role } from '../api';
 import type { Key } from '../messages';
 import { Preferences } from '../Preferences';
 import { Mark } from '../Shell';
-import { HangTag } from '../Tag';
+import { StampedPage } from './Landing';
 import { Field, Head, Loaded, submit, useAction, useWords } from '../ui';
 
-const demo: [Key, string][] = [['role.owner', 'owner@rupsha.demo'], ['role.manager', 'manager@rupsha.demo'], ['role.technician', 'technician@rupsha.demo'], ['role.reporter', 'reporter@rupsha.demo'], ['demo.other', 'owner@fjell.demo'], ['role.platform', 'service@assetcare.demo']];
+const demo: [Key, string][] = [['role.owner', 'owner@meghna.demo'], ['role.quality', 'quality@meghna.demo'], ['role.member', 'member@meghna.demo'], ['role.auditor', 'auditor@meghna.demo'], ['demo.other', 'owner@lahti.demo'], ['role.platform', 'service@qualitydesk.demo']];
 
 function Entry({ children, foot }: { children: React.ReactNode; foot?: React.ReactNode }) {
   const w = useWords();
   return <main className="login">
     <section className="entry"><div className="between"><Link className="brand" to="/"><Mark /><b>{w.t('app.name')}</b></Link><div className="actions tight"><Preferences /></div></div><div className="entry-body">{children}</div>{foot ?? <span />}</section>
-    <section className="story" aria-hidden="true"><div className="rail">{(['CMP-01', 'FIL-02', 'CMP-02', 'CHL-01'] as const).map((c) => <HangTag key={c} code={c} state={c === 'CMP-02' ? 'down' : 'running'} large />)}</div><div><h2>{w.t('login.title')}</h2><p>{w.t('login.lead')}</p></div></section>
+    <section className="story" aria-hidden="true"><StampedPage /><div><h2>{w.t('login.title')}</h2><p>{w.t('login.lead')}</p></div></section>
   </main>;
 }
 
@@ -31,7 +31,7 @@ export function Login({ onDone, demo: isDemo }: { onDone: (me: Me) => void; demo
       <button className="btn main" disabled={busy}>{w.t('login.submit')}</button>{note}
     </form>
     <p className="soft">{w.t('login.new')} <Link to="/signup">{w.t('signup.submit')}</Link></p>
-    {isDemo && <><p className="or">{w.t('login.demo')}</p><div className="choices">{demo.map(([key, mail]) => <button key={mail} className="btn" disabled={busy} onClick={() => enter(mail, 'asset-care-demo')}>{w.t(key)}</button>)}</div></>}
+    {isDemo && <><p className="or">{w.t('login.demo')}</p><div className="choices">{demo.map(([key, mail]) => <button key={mail} className="btn" disabled={busy} onClick={() => enter(mail, 'quality-desk-demo')}>{w.t(key)}</button>)}</div></>}
   </Entry>;
 }
 

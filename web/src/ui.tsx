@@ -15,6 +15,13 @@ export function words(lang: Lang, company?: Company | null) {
   const n = (v: number) => number.format(v);
   // A bare date is a day on the calendar and must not slip to the day before in another time zone.
   const date = (options: Intl.DateTimeFormatOptions) => (at: string) => new Intl.DateTimeFormat(locale[lang], { ...options, timeZone: at.length === 10 ? 'UTC' : timeZone }).format(new Date(at));
+  const say = (v: string) => {
+    if (/^\d{1,6}$/.test(v)) return exact.format(Number(v));
+    if (/^\d{4}-\d\d-\d\d$/.test(v)) return date({ day: 'numeric', month: 'short', year: 'numeric' })(v);
+    const code = v.charAt(0).toLowerCase() + v.slice(1);
+    const key = ['role', 'plan', 'step', 'version'].map((kind) => `${kind}.${code}`).find((k) => k in messages);
+    return key ? translate(lang, key as Key) : v;
+  };
   return {
     lang,
     n,
@@ -29,12 +36,11 @@ export function words(lang: Lang, company?: Company | null) {
     weekday: date({ weekday: 'short' }),
     month: date({ month: 'short' }),
     moment: date({ day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }),
-    /** 45 minutes, 5 hours, 3 days: as exact as somebody would say it. */
-    span: (hours: number) => { const t = (key: Key, v: number) => translate(lang, key, { n: n(v) }); return hours < 1 ? t('time.minutes', Math.round(hours * 60)) : hours < 48 ? t('time.hours', Math.round(hours * 10) / 10) : t('time.days', Math.round(hours / 2.4) / 10); },
+    /** A code from the server, such as a role, a plan or a step, in words. Anything else stays as it is. */
+    say,
     error: (e: { code: string; values?: string[] }) => {
       const key = `error.${e.code}`;
-      const values = Object.fromEntries((e.values ?? []).map((v, i) => [i, `status.${v}` in messages ? translate(lang, `status.${v}` as Key) : /^\d+(\.\d+)?$/.test(v) ? exact.format(Number(v)) : v]));
-      return translate(lang, key in messages ? (key as Key) : 'error.unknown', values);
+      return translate(lang, key in messages ? (key as Key) : 'error.unknown', Object.fromEntries((e.values ?? []).map((v, i) => [i, say(v)])));
     },
   };
 }
@@ -44,9 +50,8 @@ export const AppContext = createContext<App>(null!);
 export const useWords = () => useContext(AppContext).w;
 export const useMe = () => useContext(AppContext).me!;
 /** The server decides. This only keeps buttons away from people they would not work for. */
-export const manages = (me: Me) => me.role === 'owner' || me.role === 'manager';
+export const manages = (me: Me) => me.role === 'owner' || me.role === 'quality';
 export const useManages = () => manages(useMe());
-export const hoursSince = (at: string) => Math.max(0, (Date.now() - Date.parse(at)) / 3_600_000);
 
 export function Loaded<T>({ from, children }: { from: { data?: T; error?: ApiError; reload: () => void }; children: (data: T) => ReactNode }) {
   const w = useWords();

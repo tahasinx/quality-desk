@@ -62,7 +62,7 @@ namespace QualityDesk.Postgres.Tests
             await Refused("42501", TestDatabase.App, $"INSERT INTO \"Certificates\" (\"Id\", \"Version\", \"CompanyId\", \"Name\", \"Holder\", \"Number\", \"Issuer\", \"ValidUntil\") VALUES (gen_random_uuid(), 1, '{maker}', 'x', 'x', '', '', now())", joinery);
             await Refused("42501", TestDatabase.App, $"UPDATE \"Documents\" SET \"CompanyId\" = '{maker}'", joinery);
             // Even the owner cannot make a version of one company point at a document of another.
-            await Refused("23503", TestDatabase.Owner, $"UPDATE \"DocumentVersions\" SET \"DocumentId\" = (SELECT \"Id\" FROM \"Documents\" WHERE \"CompanyId\" = '{maker}' LIMIT 1) WHERE \"CompanyId\" = '{joinery}'");
+            await Refused("23503", TestDatabase.Owner, $"UPDATE \"DocumentVersions\" SET \"Major\" = 99, \"Status\" = 'Replaced', \"DocumentId\" = (SELECT \"Id\" FROM \"Documents\" WHERE \"CompanyId\" = '{maker}' LIMIT 1) WHERE \"CompanyId\" = '{joinery}'");
         }
 
         [Fact]

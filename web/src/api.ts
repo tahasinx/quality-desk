@@ -1,44 +1,44 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-export type Role = 'owner' | 'manager' | 'technician' | 'reporter' | 'platform';
+export type Role = 'owner' | 'quality' | 'member' | 'auditor' | 'platform';
 export type Company = { name: string; currency: string; timeZone: string };
 export type Me = { id: string; name: string; email: string; role: Role; company: Company | null; trial: boolean };
 export type Status = { demo: boolean; currencies: string[] };
-export type AssetState = 'running' | 'down' | 'retired';
-export type Criticality = 'low' | 'medium' | 'high';
-export type WorkStatus = 'open' | 'inProgress' | 'waiting' | 'done' | 'cancelled';
-export type Priority = 'low' | 'normal' | 'high' | 'urgent';
-export type WorkKind = 'repair' | 'preventive' | 'inspection' | 'improvement';
-export type Interval = 'day' | 'week' | 'month' | 'year';
-export type Check = { text: string; kind: 'tick' | 'number' | 'text'; required: boolean; unit: string | null; min: number | null; max: number | null; answer: string | null };
-export type Asset = { id: string; code: string; name: string; category: string; location: string; criticality: Criticality; state: AssetState; downSince: string | null; openWork: number; meterUnit: string; meterValue: number };
-export type Place = { id: string; name: string; parentId: string | null; path: string; assets: number };
+export type Due = 'fine' | 'soon' | 'overdue';
+export type VersionStatus = 'draft' | 'inReview' | 'rejected' | 'approved' | 'effective' | 'replaced' | 'withdrawn';
 export type FileInput = { name: string; data: string };
 export type FileView = { id: string; name: string; type: string; size: number; at: string; by: string };
-export type Figures = { failures: number; downHours: number; plannedHours: number; availability: number; hoursBetweenFailures: number | null; hoursToRepair: number | null };
-export type Work = { id: string; number: number; title: string; kind: WorkKind; priority: Priority; status: WorkStatus; assetId: string; assetCode: string; assetName: string; assetState: AssetState; assigneeId: string | null; assignee: string | null; dueOn: string | null; overdue: boolean; createdAt: string; doneAt: string | null; cost: number | null };
-export type Entry = { id: string; kind: 'note' | 'time' | 'part' | 'partBack' | 'cost' | 'status' | 'photo'; at: string; by: string; text: string; minutes: number; partId: string | null; part: string | null; quantity: number; cost: number | null; fileId: string | null };
-export type WorkDetail = { work: Work; description: string; stopsMachine: boolean; startedAt: string | null; cause: string; resolution: string; checks: Check[]; outOfRange: boolean[]; entries: Entry[]; assetLocation: string; meterUnit: string; meterValue: number };
-export type Schedule = { id: string; assetId: string; assetCode: string; assetName: string; title: string; description: string; every: number | null; unit: Interval; everyMeter: number | null; meterUnit: string; lastOn: string; lastMeter: number; dueOn: string | null; leadDays: number; assigneeId: string | null; stopsMachine: boolean; active: boolean; checks: Check[] };
-export type AssetDetail = { asset: Asset; locationId: string | null; maker: string; model: string; serial: string; boughtOn: string | null; price: number | null; lifeYears: number | null; notes: string; labelToken: string | null; worth: { bookValue: number; ageYears: number; costShare: number | null; considerReplacing: boolean } | null; costLastYear: number | null; lastYear: Figures; meterPerDay: number; readings: { at: string; value: number }[]; files: FileView[]; work: Work[]; schedules: Schedule[]; outages: { from: string; to: string | null; planned: boolean; work: number | null }[] };
-export type Label = { id: string; code: string; name: string; location: string; token: string };
-export type PublicAsset = { code: string; name: string; company: string; down: boolean };
-export type Fault = { id: string; assetId: string; assetCode: string; assetName: string; text: string; reporter: string; contact: string; stopsMachine: boolean; at: string; status: 'new' | 'accepted' | 'declined'; answer: string; work: number | null; workId: string | null; repaired: boolean; photos: FileView[] };
-export type Part = { id: string; code: string; name: string; unit: string; shelf: string; quantity: number; minimum: number; low: boolean; averageCost: number | null; value: number | null; active: boolean };
-export type PartDetail = { part: Part; moves: { at: string; kind: 'received' | 'used' | 'returned' | 'counted'; quantity: number; after: number; work: number | null; workId: string | null; by: string }[] };
-export type PartChoice = { id: string; code: string; name: string; unit: string; shelf: string; quantity: number };
-export type Pack = { work: WorkDetail[]; assets: Asset[]; parts: PartChoice[]; at: string };
-export type MonthCost = { month: string; repair: number; planned: number };
-export type Overview = { today: string; assets: number; down: number; newFaults: number; openWork: number; overdue: number; dueThisWeek: number; lowParts: number; mine: number; availability: number; downAssets: Asset[]; next: Work[]; months: MonthCost[] | null; week: { day: string; jobs: number }[] };
-export type Report = { from: string; to: string; availability: number; failures: number; downHours: number; hoursBetweenFailures: number | null; hoursToRepair: number | null; labour: number; parts: number; other: number; done: number; doneInTime: number; plannedDone: number; assets: { id: string; code: string; name: string; category: string; figures: Figures; cost: number }[]; months: MonthCost[]; causes: { cause: string; jobs: number; cost: number }[] };
-export type Person = { id: string; name: string; role: Role };
-export type UserRow = Person & { email: string; hourlyRate: number; active: boolean };
+export type Person = { id: string; name: string; role: Role; jobTitle: string };
+export type Doc = { id: string; code: string; title: string; category: string; owner: string; ownerId: string; version: string | null; status: VersionStatus | null; effectiveOn: string | null; reviewOn: string | null; review: Due; coming: VersionStatus | null; toRead: boolean };
+export type Approval = { userId: string; name: string; jobTitle: string; approved: boolean | null; comment: string; at: string | null; seal: string };
+export type Version = { id: string; name: string; status: VersionStatus; authorId: string; author: string; startedAt: string; changes: string; body: string; effectiveOn: string | null; endedOn: string | null; approvals: Approval[]; files: FileView[]; read: number; readers: number };
+export type DocDetail = { document: Doc; reviewMonths: number; readers: string[]; versions: Version[]; reading: { userId: string; name: string; readAt: string | null; askedOn: string }[]; canEdit: boolean };
+export type Source = 'internal' | 'customer' | 'supplier' | 'audit' | 'calibration';
+export type Severity = 'minor' | 'major' | 'critical';
+export type IssueStatus = 'open' | 'contained' | 'analysed' | 'acting' | 'checking' | 'closed';
+export type Disposition = 'undecided' | 'useAsIs' | 'rework' | 'scrap' | 'return';
+export type Issue = { id: string; number: number; title: string; source: Source; severity: Severity; status: IssueStatus; product: string; partner: string; owner: string | null; ownerId: string | null; dueOn: string; overdue: boolean; at: string; closedAt: string | null; cost: number; reopened: number };
+export type Action = { id: string; text: string; ownerId: string; owner: string; dueOn: string; overdue: boolean; doneAt: string | null; done: string };
+export type IssueDetail = { issue: Issue; description: string; quantity: number; reportedBy: string; containment: string; disposition: Disposition; whys: string[]; cause: string; checkOn: string | null; result: string; actions: Action[]; files: FileView[]; canWork: boolean };
+export type Verdict = 'open' | 'fine' | 'observation' | 'minor' | 'major' | 'notApplicable';
+export type Question = { topic: string; text: string; verdict: Verdict; evidence: string; issueId: string | null };
+export type Audit = { id: string; number: number; title: string; scope: string; leadId: string; lead: string; plannedOn: string; overdue: boolean; doneAt: string | null; answered: number; questions: number; score: number | null; findings: number };
+export type AuditDetail = { audit: Audit; questions: Question[]; issues: Record<string, number>; summary: string; canAnswer: boolean };
+export type Template = { id: string; name: string; questions: Question[] };
+export type Point = { reference: number; reading: number };
+export type Instrument = { id: string; code: string; name: string; place: string; unit: string; tolerance: number; everyMonths: number; dueOn: string | null; due: Due; state: 'inUse' | 'blocked' | 'retired' };
+export type InstrumentDetail = { instrument: Instrument; calibrations: { id: string; on: string; by: string; certificate: string; points: Point[]; passed: boolean; issueId: string | null; files: FileView[] }[] };
+export type Certificate = { id: string; name: string; holder: string; number: string; issuer: string; validUntil: string; due: Due; files: FileView[] };
+export type TaskKind = 'approve' | 'read' | 'act' | 'solve' | 'check' | 'audit' | 'review' | 'write' | 'calibrate' | 'certificate';
+export type Overview = { today: string; tasks: { kind: TaskKind; path: string; subject: string; detail: string; dueOn: string | null; overdue: boolean }[]; documents: number; documentsOverdue: number; openIssues: number; overdueIssues: number; daysToClose: number | null; instrumentsOverdue: number; readShare: number | null; auditScore: number | null; months: { month: string; opened: number; closed: number }[]; causes: { cause: string; issues: number; cost: number }[]; costThisYear: number };
+export type UserRow = Person & { email: string; active: boolean };
 export type Invite = { id: string; email: string; role: Role; endsAt: string };
 export type PlanName = 'free' | 'team' | 'business';
-export type Plan = { plan: PlanName; now: PlanName; trialEndsOn: string | null; trialDaysLeft: number | null; askedFor: PlanName | null; assets: number; users: number; fileBytes: number; plans: { name: PlanName; assets: number | null; users: number | null; fileBytes: number; api: boolean }[] };
+export type Plan = { plan: PlanName; now: PlanName; trialEndsOn: string | null; trialDaysLeft: number | null; askedFor: PlanName | null; documents: number; users: number; fileBytes: number; plans: { name: PlanName; documents: number | null; users: number | null; fileBytes: number; api: boolean }[] };
 export type ApiKey = { id: string; name: string; prefix: string; since: string; lastUsedAt: string | null; revoked: boolean };
-export type Activity = { rows: { id: string; at: string; by: string; action: string; subject: string; values: string[] }[]; older: string | null };
-export type CompanyRow = { id: string; name: string; plan: PlanName; trialEndsOn: string | null; askedFor: PlanName | null; suspended: boolean; since: string; users: number; assets: number; fileBytes: number };
+export type RecordPage = { rows: { id: string; number: number; at: string; by: string; action: string; subject: string; values: string[] }[]; older: number | null };
+export type RecordCheck = { whole: boolean; lines: number; hash: string; brokenAt: number | null };
+export type CompanyRow = { id: string; name: string; plan: PlanName; trialEndsOn: string | null; askedFor: PlanName | null; suspended: boolean; since: string; users: number; documents: number; fileBytes: number };
 
 /** The server sends a code and values. The page turns them into a sentence in the reader's language. */
 export class ApiError extends Error {
@@ -90,7 +90,7 @@ export function useApi<T>(path: string | null) {
   return { data: current.data, error: current.error, reload: load };
 }
 
-/** Pictures straight from a phone are far larger than anybody needs to see a leaking seal. */
+/** Pictures straight from a phone are far larger than anybody needs to see a scratch. */
 export async function readFile(file: File): Promise<FileInput> {
   let blob: Blob = file;
   let name = file.name;

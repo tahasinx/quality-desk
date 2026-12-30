@@ -50,6 +50,8 @@ public sealed class DemoData
         return Add(user);
     }
 
+    private static string SealOf(Document d, DocumentVersion v) => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(string.Join("\0", d.Id, v.Name(), v.Changes, v.Body))));
+
     private void Packaging()
     {
         _company = Add(new Company { Name = "Meghna Packaging", Currency = "BDT", TimeZone = "Asia/Dhaka", Plan = PlanName.Business, Since = Ago(420) });
@@ -67,7 +69,7 @@ public sealed class DemoData
             var v = Add(new DocumentVersion { DocumentId = d.Id, Major = major, Minor = minor, AuthorId = author.Id, StartedAt = Ago(started), Body = body, Changes = changes, Status = ended is null ? VersionStatus.Effective : VersionStatus.Replaced, EffectiveOn = Day(-(int)released), EndedOn = ended is { } e ? Day(-(int)e) : null });
             Say(started, author, major == 1 && minor == 0 ? "document.add" : "document.draft", d.Code, major == 1 && minor == 0 ? d.Title : v.Name());
             Say(released + 2, author, "document.submit", d.Code, v.Name());
-            var seal = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(string.Join("\0", d.Id, v.Name(), changes, body))));
+            var seal = SealOf(d, v);
             for (var i = 0; i < signed.Length; i++)
             {
                 Add(new Approval { VersionId = v.Id, UserId = signed[i].Id, Approved = true, At = Ago(released + 0.5 - i * 0.1), ContentHash = seal });
@@ -101,10 +103,10 @@ public sealed class DemoData
         knife.ReviewOn = null;
         var draft = Add(new DocumentVersion { DocumentId = knife.Id, Major = 1, Minor = 0, AuthorId = member.Id, StartedAt = Ago(6), Status = VersionStatus.InReview, EffectiveOn = Day(3), Body = "1. Switch off the main switch and lock it. Keep the key in your pocket.\n2. Wear the cut-resistant gloves from the red box.\n3. Loosen the two outer screws first, then the middle one.\n4. Put the old knife in the steel tube, never in the bin.\n5. Turn the new knife by hand through one full turn before you unlock." });
         Add(new Approval { VersionId = draft.Id, UserId = quality.Id });
-        Add(new Approval { VersionId = draft.Id, UserId = lab.Id, Approved = true, At = Ago(1), Comment = "Tried it with the night shift.", ContentHash = new string('0', 64) });
+        Add(new Approval { VersionId = draft.Id, UserId = lab.Id, Approved = true, At = Ago(1), Comment = "Tried it with the night shift.", ContentHash = SealOf(knife, draft) });
         Say(6, member, "document.add", knife.Code, knife.Title);
         Say(2, member, "document.submit", knife.Code, "1.0");
-        Say(1, lab, "document.approve", knife.Code, "1.0", "000000000000");
+        Say(1, lab, "document.approve", knife.Code, "1.0", SealOf(knife, draft)[..12]);
         var filmNext = Add(new DocumentVersion { DocumentId = film.Id, Major = 2, Minor = 0, AuthorId = member.Id, StartedAt = Ago(3), Body = "1. Check that the last roll has left the winder.\n2. Heat zones 1 to 6 to the values on the order sheet. Wait 50 minutes.", Changes = "Zone 6 of the new die." });
         Say(3, member, "document.draft", film.Code, filmNext.Name());
 
