@@ -1,0 +1,31 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  rules-and-api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+      - run: dotnet test tests/QualityDesk.Domain.Tests
+      - run: dotnet test tests/QualityDesk.Api.Tests
+
+  postgresql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      database:
+        image: postgres:18-alpine
+        env: { POSTGRES_PASSWORD: local-only }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -h 127.0.0.1 -U postgres" --health-interval 3s --health-timeout 3s --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+      - run: dotnet test tests/QualityDesk.Postgres.Tests --logger "console;verbosity=normal"
